@@ -36,13 +36,15 @@ factory recovery partition (p2) is never touched.
 ### Install
 
 On **What should this controller run?**, pick **Home Assistant** (or **Music
-Assistant only**, below). The flasher downloads the image for your board, then
-**Install**. From a terminal, the same is
+Assistant only**, below), then **Install**. From a terminal, the same is
 `ohc-flash install <ip> --with home-assistant`.
 
-The flasher writes the kernel, reboots the box into openHC's installer,
-writes the system to p1 and reboots again. The box comes back at the same
-address, named `openhc-<MAC>`.
+The flasher installs [openhc-debian](https://github.com/The1TrueJoe/openhc-debian)
+(openHC with a Debian root) for your board: it writes the kernel, reboots the
+box into openHC's installer, writes the system to p1 and reboots again. When
+the box is back (named `openhc-<MAC>`), it adds this repo's add-on over SSH:
+the Debian packages, Python, and Home Assistant's and Music Assistant's start
+scripts. That step needs the box online and takes a few minutes.
 
 If the first boot gets no network address within five minutes, the box goes
 back to openHC's installer by itself (reachable over SSH as during the
@@ -50,9 +52,9 @@ install) rather than sitting there unreachable.
 
 ### First boot
 
-The image is Debian with openHC's kernel, drivers and services. On the first
-boot it installs Home Assistant and Music Assistant from the internet into
-`/data`. On the EA's Atom that takes a while: budget 20–40 minutes. To follow
+The box runs Debian with openHC's kernel, drivers and services. On their
+first start Home Assistant and Music Assistant install themselves from the
+internet into `/data`. On the EA's Atom that takes a while: budget 20–40 minutes. To follow
 it:
 
 ```sh
@@ -189,14 +191,25 @@ doesn't stall when everything runs at once.
 
 ### Music Assistant only
 
-The flasher's **Music Assistant only** installs the same image with Home
+The flasher's **Music Assistant only** installs the add-on with Home
 Assistant switched off: Music Assistant, its players and AirPlay 2 work as
 above, and the box's IO and Zigbee are on its MQTT broker for any other
-system (the topics in part 2). To add Home Assistant later:
+system (the topics in part 2).
+
+### Adding it by hand, or switching
+
+On any EA running openhc-debian, the add-on installs (or updates, or switches
+between the two) from its release:
 
 ```sh
-ssh root@<ip> 'rm /etc/ohc-apps.conf && /etc/init.d/S97homeassistant start'
+ssh root@<ip>
+curl -fsSL https://github.com/The1TrueJoe/c4-ea-homeassistant/releases/latest/download/openhc-ha.tar.gz \
+  | { mkdir -p /tmp/ohc-ha && tar xzf - -C /tmp/ohc-ha; }
+sh /tmp/ohc-ha/install.sh home-assistant      # or music-assistant
 ```
+
+Settings under `/data` (Home Assistant's config, Music Assistant's library)
+stay.
 
 ### Notes
 

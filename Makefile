@@ -1,32 +1,21 @@
-# c4-ea-homeassistant — Home Assistant and Music Assistant on openhc-debian.
+# c4-ea-homeassistant — Home Assistant and Music Assistant as an add-on for
+# openhc-debian (openHC on the EA series with a Debian root).
 #
-# The image is openhc-debian's (openHC's EA bundle with a Debian root) plus
-# this repo's layer: layer/packages, layer/overlay, layer/hook.sh.
+# The add-on is addon/ as a tarball: install.sh, the Debian packages it adds,
+# and the files it puts on the box. The openHC flasher installs it over SSH.
 
-BOARD ?= ea3-v1
-BOARDS := $(shell openhc-debian/build/boards.sh 2>/dev/null)
-# An openHC bundle (.zip or folder) for $(BOARD). Unset: download the one for
-# openhc-debian's openHC commit (needs gh).
-OPENHC_BUNDLE ?=
-OUT ?= output/openhc-ha-$(BOARD).zip
+.PHONY: addon check install
 
-.PHONY: help boards bundle image
+addon: check
+	mkdir -p output
+	tar -C addon -czf output/openhc-ha.tar.gz .
+	@tar -tzf output/openhc-ha.tar.gz | sed 's/^/  /'
 
-help:
-	@echo "c4-ea-homeassistant — Home Assistant on openhc-debian"
-	@echo ""
-	@echo "  make image  [BOARD=...] [OPENHC_BUNDLE=path]   build $(OUT)"
-	@echo "  make bundle [BOARD=...]                        fetch openHC's bundle for openhc-debian's openHC commit"
-	@echo ""
-	@echo "  current BOARD=$(BOARD)   (openHC EA boards: $(BOARDS))"
+check:
+	sh -n addon/install.sh
+	for f in addon/overlay/etc/init.d/* addon/overlay/opt/ha/bin/ha-install addon/overlay/opt/ha/bin/ma-install; do sh -n $$f; done
+	python3 -m py_compile addon/overlay/opt/ha/bin/ohc-ha-discovery
 
-boards:
-	@openhc-debian/build/boards.sh
-
-bundle:
-	openhc-debian/build/openhc-bundle.sh $(BOARD) output/openhc-$(BOARD).zip
-
-image: $(if $(OPENHC_BUNDLE),,bundle)
-	docker run --rm --privileged --platform linux/amd64 -v "$(CURDIR)":/repo -w /repo debian:trixie \
-		sh -c 'apt-get update -qq && apt-get install -y -qq mmdebstrap e2fsprogs unzip zip curl ca-certificates >/dev/null && ln -sf bash /bin/sh && \
-		       openhc-debian/debian/build.sh "$(or $(OPENHC_BUNDLE),output/openhc-$(BOARD).zip)" "$(OUT)" layer'
+# Install on a box: make install HOST=<ip> [MODE=music-assistant]
+install: addon
+	ssh root@$(HOST) 'rm -rf /tmp/ohc-ha && mkdir -p /tmp/ohc-ha && tar xzf - -C /tmp/ohc-ha && sh /tmp/ohc-ha/install.sh $(or $(MODE),home-assistant)' < output/openhc-ha.tar.gz

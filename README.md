@@ -1,8 +1,9 @@
 # c4-ea-homeassistant
 
 Home Assistant and Music Assistant on Control4 EA-series controllers (EA-1,
-EA-3, EA-5), on top of [openHC](https://github.com/The1TrueJoe/openHC) and its
-Debian base, [openhc-debian](https://github.com/The1TrueJoe/openhc-debian). Turn an
+EA-3, EA-5), as an add-on for
+[openhc-debian](https://github.com/The1TrueJoe/openhc-debian) ([openHC](https://github.com/The1TrueJoe/openHC)
+with a Debian root). Turn an
 EA you no longer use with Control4 into a home automation hub and a music
 player:
 
@@ -27,10 +28,11 @@ same network. No serial cable, no opening the box.
    [openHC's releases](https://github.com/The1TrueJoe/openHC/releases).
 2. Open it. It finds the Control4 controllers on your network; pick your EA.
 3. On **What should this controller run?**, pick **Home Assistant** or
-   **Music Assistant only**. The flasher downloads the right image for your
-   EA by itself.
+   **Music Assistant only**.
 4. Press **Install** and leave the box powered until the flasher says it is
-   done (a few minutes; the box restarts twice).
+   done. It installs [openhc-debian](https://github.com/The1TrueJoe/openhc-debian)
+   (the box restarts twice), then adds Home Assistant to it; the box needs
+   to be online.
 5. On its first start the box installs Home Assistant and Music Assistant from
    the internet. On the EA that takes 20–40 minutes. Then open:
    - Home Assistant: `http://<box address>:8123`
@@ -69,10 +71,11 @@ Tested on an EA-3:
       Assistant (tested without a monitor attached).
 - [ ] EA-1 and EA-5 on real hardware.
 - [ ] Music Assistant only, on real hardware.
+- [ ] The add-on on a freshly flashed openhc-debian (v0.1.0 shipped as images).
 
 ## Contributing
 
-How the image is built, and how to work on it:
+How the add-on is put together, and how to work on it:
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

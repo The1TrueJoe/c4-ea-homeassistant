@@ -1,0 +1,57 @@
+# The add-on (addon/ as openhc-ha.tar.gz): checked and packed on every push and
+# pull request, published from main as the rolling `dev` pre-release, and
+# attached to a release when one is published. The openHC flasher installs it
+# over SSH on a box running openhc-debian.
+
+name: addon
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and pack
+        run: |
+          sudo apt-get install -y -qq shellcheck >/dev/null
+          shellcheck -s sh -S error addon/install.sh addon/overlay/etc/init.d/* \
+            addon/overlay/opt/ha/bin/ha-install addon/overlay/opt/ha/bin/ma-install
+          make addon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openhc-ha
+          path: output/openhc-ha.tar.gz
+      - name: Publish to the dev pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GH_REPO/git/refs/tags/dev" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/dev" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/dev -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          gh release view dev >/dev/null 2>&1 || gh release create dev --prerelease --title "dev (rolling)" \
+            --notes "Rolling builds of main. The openHC flasher installs openhc-ha.tar.gz when you pick Home Assistant or Music Assistant only."
+          # The images from before the add-on.
+          for old in $(gh release view dev --json assets -q '.assets[].name' | grep '^openhc-ha-.*\.zip$' || true); do
+            gh release delete-asset dev "$old" --yes
+          done
+          gh release upload dev output/openhc-ha.tar.gz --clobber
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" output/openhc-ha.tar.gz --clobber --repo "${{ github.repository }}"
