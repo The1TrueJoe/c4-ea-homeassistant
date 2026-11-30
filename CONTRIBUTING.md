@@ -1,85 +1,64 @@
 # Contributing
 
-The image is openHC's own image bundle for each EA board with a Debian root
-filesystem in place of openHC's Buildroot one. This page covers how it is put
-together and how to build and test it. For installing, see the
-[README](README.md) and the [guide](docs/install.md).
+For installing, see the [README](README.md) and the [guide](docs/install.md).
 
 ## What the image is
 
-openHC's own image bundle for the board, with its Buildroot root filesystem
-replaced by Debian trixie:
+[openhc-debian](https://github.com/The1TrueJoe/openhc-debian)'s image (openHC's
+own bundle for the board, with a Debian root in place of Buildroot's) plus this
+repo's **layer**, [`layer/`](layer):
 
-- **From openHC, unchanged:** the kernel, the bootstrap kernel and boot-init
-  (what the flasher writes to the eMMC slots), the full kernel in `/boot` that
-  the bootstrap kexecs into, `/lib/modules`, `/lib/firmware`, the daemons in
-  `/opt/ohc` (iod, audiod, sysmond, webd, the Zigbee/Z-Wave/Bluetooth bridges,
-  all static binaries), and `/etc` where Debian has nothing of the same name:
-  openHC's init scripts, `asound.conf`, udev rules, MQTT and mDNS config.
-- **From Debian:** the base system, plus the programs openHC's scripts start
-  (mosquitto, avahi, hostapd, ...) and what Home Assistant needs, including a
-  compiler for the few requirements PyPI has no wheel of.
-- **Built in the image, as openHC builds them:** shairport-sync 5.6.3 with
-  AirPlay 2 and nqptp 1.2.9 (Debian's shairport-sync is classic AirPlay only),
-  so openHC's AirPlay endpoints are AirPlay 2 here too; and openHC's ALSA tone
-  plugin against Debian's alsa-lib.
-- **openHC's on-screen web view,** from its Buildroot root: WPE WebKit with the
-  WPE Platform API and Mesa's `sgx` driver, which Debian doesn't ship. The
-  image keeps that root (about 290 MB, minus what the view never uses) in
-  `/usr/lib/openhc/display`, and `/usr/bin/webview` runs openHC's webview in
-  it, so the HDMI output can show Home Assistant.
-- **This repo:** [`debian/`](debian): the package list, the build, and an
-  overlay with Home Assistant (`S97homeassistant`), Music Assistant and its
-  squeezelite players (`S98music-assistant`), and the MQTT discovery for the
-  box's IR, serial, Zigbee joining and screen (`ohc-ha-discovery`).
+- [`packages`](layer/packages): the Debian packages Home Assistant and Music
+  Assistant need beyond openhc-debian's (ffmpeg, a few libraries for building
+  requirements PyPI has no wheel of).
+- [`hook.sh`](layer/hook.sh): uv, and the Python both run on (the plain x86-64
+  build: the EA's Atom has no SSE4.2).
+- [`overlay/`](layer/overlay):
+  - `S97homeassistant`: Home Assistant Core on :8123. The first start installs
+    it from PyPI into a venv on `/data` (`opt/ha/bin/ha-install`), and gives it
+    HA's default config plus the screen's login (`opt/ha/configuration.yaml`).
+  - `S98music-assistant`: Music Assistant on :8095 and one squeezelite player
+    per openHC output (`opt/ha/bin/ma-install`).
+  - `ohc-ha-discovery`: MQTT discovery for the IR, serial, Zigbee joining and
+    the screen, which openHC's iod does not announce itself.
+  - `S04swapfile`: a 1 GB swap file; Home Assistant, Music Assistant and the
+    screen together fill an EA-3's memory.
+  - `opt/ohc/display.conf`: the screen shows this box's Home Assistant when it
+    is turned on.
+  - `data/ohc/bluetooth.env`: the Bluetooth bridge's MQTT discovery on.
 
-openHC's boot scripts run as they do on Buildroot, in order, from one systemd
-unit (`openhc.service` → `/usr/lib/openhc/rc`), minus the ones for the base
-system that Debian provides. `S00kexec`, the handoff from the bootstrap kernel
-to the full one, runs before systemd (`/usr/sbin/init.openhc`), and so does a
-first-boot guard: no network address within five minutes of the first boot
-puts the box back in openHC's SSH installer instead of leaving it dark. The
-journal is persistent, so that boot can be read from p1 afterwards.
+Versions: `/etc/ha-core.conf` and `/etc/music-assistant.conf`; bumping one
+upgrades on the next start.
 
-**Keeping up with openHC** is a submodule bump: kernel, driver, firmware,
-daemon and config changes all come from openHC's bundle for the pinned
-commit. This repo only changes when openHC starts a new compiled program
-(its Debian package goes in [`debian/packages`](debian/packages)) or adds a
-base-system script that systemd replaces (it joins the skip list in
-[`debian/overlay/usr/lib/openhc/rc`](debian/overlay/usr/lib/openhc/rc)).
-
-Home Assistant and Music Assistant install on the box on first boot, into
-venvs on `/data`, with the image's own Python (the plain x86-64 build: the
-EA's Atom has no SSE4.2). Versions: `/etc/ha-core.conf`,
-`/etc/music-assistant.conf`; bumping one upgrades on the next start.
+Everything else (the Debian base, openHC's services under systemd, AirPlay 2,
+the on-screen web view, the first-boot guard) is openhc-debian's. Changes
+there go to that repo.
 
 ## Building
 
 ```sh
-git submodule update --init
-make image BOARD=ea3-v1          # fetches openHC's bundle for the submodule's commit (gh)
+git submodule update --init --recursive
+make image BOARD=ea3-v1          # fetches openHC's bundle for openhc-debian's openHC commit (gh)
 make image BOARD=ea3-v1 OPENHC_BUNDLE=path/to/openhc-ea3-v1-….zip
 make boards                      # ea1-v1 ea1-v2 ea1-v2-poe ea3-v1 ea3-v2 ea5-v1 ea5-v2
 ```
 
-`make image` runs [`debian/build.sh`](debian/build.sh) in a privileged
-`debian:trixie` container (mmdebstrap) and writes
-`output/openhc-ha-<board>.zip`, which the flasher installs like openHC's own.
-CI ([`images.yml`](.github/workflows/images.yml)) builds every EA board on
-each push and attaches the zips to a release. It needs openHC's CI to have
-built images for the pinned commit.
-
-Bump openHC:
-
-```sh
-git -C openHC fetch && git -C openHC checkout <commit>
-git add openHC && git commit -m "openHC: bump to <sha>"
-```
+`make image` runs openhc-debian's `debian/build.sh` with this repo's layer in a
+privileged `debian:trixie` container and writes `output/openhc-ha-<board>.zip`.
 
 CI publishes every push to main as the rolling `dev` pre-release (one
 `openhc-ha-<board>-<sha>.zip` per board); a published release gets the same
-zips. The openHC flasher installs the newest published release, or `dev` until
-there is one.
+zips, named with its tag. The openHC flasher installs the newest published
+release, or `dev` until there is one.
+
+**Keeping up** with openHC and the Debian base is a submodule bump of
+openhc-debian (which pins openHC):
+
+```sh
+git -C openhc-debian fetch && git -C openhc-debian checkout <commit>
+git submodule update --init --recursive
+git add openhc-debian && git commit -m "openhc-debian: bump to <sha>"
+```
 
 ## Music Assistant only
 

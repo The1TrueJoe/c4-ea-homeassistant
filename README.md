@@ -1,7 +1,8 @@
 # c4-ea-homeassistant
 
 Home Assistant and Music Assistant on Control4 EA-series controllers (EA-1,
-EA-3, EA-5), on top of [openHC](https://github.com/The1TrueJoe/openHC). Turn an
+EA-3, EA-5), on top of [openHC](https://github.com/The1TrueJoe/openHC) and its
+Debian base, [openhc-debian](https://github.com/The1TrueJoe/openhc-debian). Turn an
 EA you no longer use with Control4 into a home automation hub and a music
 player:
 

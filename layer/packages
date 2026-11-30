@@ -1,0 +1,9 @@
+# Debian packages the Home Assistant layer adds to openhc-debian's.
+
+# Music Assistant's audio
+ffmpeg
+
+# Home Assistant and Music Assistant: their venvs live on /data and install on
+# first boot; a few requirements have no wheel for HA's Python and build here
+# (openhc-debian already has the compiler).
+libffi-dev libssl-dev libjpeg-dev zlib1g-dev libturbojpeg0 libpcap0.8

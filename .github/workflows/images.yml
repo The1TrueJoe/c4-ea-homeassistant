@@ -1,6 +1,6 @@
-# The Home Assistant image for every openHC EA board: openHC's own bundle for
-# the submodule's commit (from openHC's CI) with a Debian root in place of
-# Buildroot's (debian/build.sh). No Buildroot build here.
+# The Home Assistant image for every openHC EA board: openhc-debian's image
+# (openHC's own bundle with a Debian root) with this repo's layer on top. No
+# Buildroot build here.
 
 name: images
 
@@ -31,11 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - id: pick
         run: |
           if [ -n "${{ inputs.board }}" ]; then b='["${{ inputs.board }}"]'
-          else b=$(build/boards.sh | jq -R . | jq -sc .); fi
+          else b=$(openhc-debian/build/boards.sh | jq -R . | jq -sc .); fi
           echo "boards=$b" >> "$GITHUB_OUTPUT"
 
   image:
@@ -48,11 +48,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - name: openHC's bundle for the submodule's commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: build/openhc-bundle.sh ${{ matrix.board }} output/openhc-${{ matrix.board }}.zip
+        run: openhc-debian/build/openhc-bundle.sh ${{ matrix.board }} output/openhc-${{ matrix.board }}.zip
       - name: Debian root
         run: |
           # The release's tag on a release (the checkout has no tags), else the commit.
