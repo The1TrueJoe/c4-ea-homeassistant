@@ -55,7 +55,9 @@ jobs:
         run: build/openhc-bundle.sh ${{ matrix.board }} output/openhc-${{ matrix.board }}.zip
       - name: Debian root
         run: |
-          v=$(git describe --always --dirty)
+          # The release's tag on a release (the checkout has no tags), else the commit.
+          v=${{ github.event.release.tag_name || '' }}
+          v=${v:-$(git describe --always --dirty)}
           make image BOARD=${{ matrix.board }} OPENHC_BUNDLE=output/openhc-${{ matrix.board }}.zip \
             OUT=output/openhc-ha-${{ matrix.board }}-$v.zip
           echo "ZIP=output/openhc-ha-${{ matrix.board }}-$v.zip" >> "$GITHUB_ENV"
