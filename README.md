@@ -71,7 +71,9 @@ Tested on an EA-3:
       Assistant (tested without a monitor attached).
 - [ ] EA-1 and EA-5 on real hardware.
 - [ ] Music Assistant only, on real hardware.
-- [ ] The add-on on a freshly flashed openhc-debian (v0.1.0 shipped as images).
+- [x] The whole install from the flasher on an EA-3: openhc-debian flashed over
+      SSH, the add-on added, Home Assistant and Music Assistant installed on
+      their first start.
 
 ## Contributing
 
