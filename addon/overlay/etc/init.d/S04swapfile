@@ -4,9 +4,10 @@
 # instead and the box stalls on the eMMC. After S03growfs, which makes the room.
 F=/var/swapfile
 [ "$1" = start ] || exit 0
-if [ ! -f "$F" ]; then
+# Only with room to spare (the HC-800's root is small, and runs without).
+if [ ! -f "$F" ] && [ "$(df -Pm /var | awk 'NR == 2 { print $4 }')" -ge 2048 ]; then
     fallocate -l 1G "$F.new" && chmod 600 "$F.new" && mkswap -q "$F.new" && mv "$F.new" "$F" \
         || { rm -f "$F.new"; echo "swapfile: could not make $F"; exit 0; }
 fi
-swapon "$F" 2>/dev/null && echo "swapfile: $F on"
+[ -f "$F" ] && swapon "$F" 2>/dev/null && echo "swapfile: $F on"
 exit 0

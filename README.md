@@ -1,7 +1,7 @@
 # c4-ea-homeassistant
 
 Home Assistant and Music Assistant on Control4 EA-series controllers (EA-1,
-EA-3, EA-5), as an add-on for
+EA-3, EA-5) and the HC-800, as an add-on for
 [openhc-debian](https://github.com/The1TrueJoe/openhc-debian) ([openHC](https://github.com/The1TrueJoe/openHC)
 with a Debian root). Turn an
 EA you no longer use with Control4 into a home automation hub and a music
@@ -70,6 +70,8 @@ Tested on an EA-3:
 - [x] Home Assistant on the HDMI output, keys and page driven from Home
       Assistant (tested without a monitor attached).
 - [ ] EA-1 and EA-5 on real hardware.
+- [x] HC-800: Home Assistant and Music Assistant install and run (1.2 GB of
+      its 2 GB of memory still free with both up, no swap).
 - [ ] Music Assistant only, on real hardware.
 - [x] The whole install from the flasher on an EA-3: openhc-debian flashed over
       SSH, the add-on added, Home Assistant and Music Assistant installed on
