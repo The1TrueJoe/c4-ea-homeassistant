@@ -37,7 +37,7 @@ EOF
 run() {
     spotify_off
     export PATH="$V/bin:$PATH" VIRTUAL_ENV="$V" TMPDIR="$MA_DIR/tmp" \
-        UV_CONSTRAINT=/etc/music-assistant.constraints
+        UV_CONSTRAINT=/etc/music-assistant.constraints UV_NO_CACHE=1
     mkdir -p "$TMPDIR"
     until /opt/ha/bin/ma-install >>"$MA_DIR/install.log" 2>&1; do
         logger -t music-assistant "install failed (see $MA_DIR/install.log), retrying in 60 s"
