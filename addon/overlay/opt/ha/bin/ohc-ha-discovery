@@ -62,22 +62,21 @@ def configs(io, mqtt):
                      state_topic=f"{base}/event/ir/front/rx",
                      event_types=["received"], icon="mdi:remote",
                      value_template='{"event_type":"received","pronto":{{ value_json.pronto | tojson }}}')
-    for j in ir.get("jacks", []):
-        n = j["jack"]
+    for n in range(1, int(ir.get("out") or 0) + 1):
         yield entity("notify", f"ir{n}_send", f"IR {n} send",
                      command_topic=f"{base}/cmd/ir/{n}/send",
                      icon="mdi:remote")
-    for s in io.get("serials", []):
-        n = s["jack"]
-        yield entity("notify", f"serial{n}_write", f"Serial {n} write",
+    for n, s in enumerate(io.get("serials", []), 1):
+        label = s.get("label") or f"Serial {n}"
+        yield entity("notify", f"serial{n}_write", f"{label} write",
                      command_topic=f"{base}/cmd/serial/{n}/write",
                      icon="mdi:serial-port")
-        yield entity("select", f"serial{n}_baud", f"Serial {n} baud",
+        yield entity("select", f"serial{n}_baud", f"{label} baud",
                      command_topic=f"{base}/cmd/serial/{n}/baud",
                      state_topic=f"{base}/state/serial/{n}/baud",
                      options=[str(b) for b in s.get("bauds", [])],
                      entity_category="config", icon="mdi:speedometer")
-        yield entity("event", f"serial{n}_rx", f"Serial {n} received",
+        yield entity("event", f"serial{n}_rx", f"{label} received",
                      state_topic=f"{base}/event/serial/{n}/rx",
                      event_types=["received"], icon="mdi:serial-port",
                      # b64 as iod sends it, plus the bytes as text for the
