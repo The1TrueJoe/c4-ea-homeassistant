@@ -66,16 +66,18 @@ def configs(io, mqtt):
         yield entity("notify", f"ir{n}_send", f"IR {n} send",
                      command_topic=f"{base}/cmd/ir/{n}/send",
                      icon="mdi:remote")
-    for n, s in enumerate(io.get("serials", []), 1):
+    for n, s in enumerate(io.get("serials") or [], 1):
         label = s.get("label") or f"Serial {n}"
         yield entity("notify", f"serial{n}_write", f"{label} write",
                      command_topic=f"{base}/cmd/serial/{n}/write",
                      icon="mdi:serial-port")
-        yield entity("select", f"serial{n}_baud", f"{label} baud",
-                     command_topic=f"{base}/cmd/serial/{n}/baud",
-                     state_topic=f"{base}/state/serial/{n}/baud",
-                     options=[str(b) for b in s.get("bauds", [])],
-                     entity_category="config", icon="mdi:speedometer")
+        bauds = [str(b) for b in (s.get("bauds") or [])]
+        if bauds:
+            yield entity("select", f"serial{n}_baud", f"{label} baud",
+                         command_topic=f"{base}/cmd/serial/{n}/baud",
+                         state_topic=f"{base}/state/serial/{n}/baud",
+                         options=bauds,
+                         entity_category="config", icon="mdi:speedometer")
         yield entity("event", f"serial{n}_rx", f"{label} received",
                      state_topic=f"{base}/event/serial/{n}/rx",
                      event_types=["received"], icon="mdi:serial-port",
