@@ -23,6 +23,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 # shellcheck disable=SC2046
 apt-get install -y -qq --no-install-recommends $(grep -v '^#' "$HERE/packages") >/dev/null
+apt-get clean -qq && rm -rf /var/lib/apt/lists/*
 
 echo ">> uv, and the Python Home Assistant runs on"
 UV_VERSION=0.13.10

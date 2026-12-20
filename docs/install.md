@@ -106,8 +106,8 @@ printf '\n[network]\nreplace_other = true\n' >> /run/ohc/zigbee-bridge.toml
 sleep 15; sed -i '/^\[network\]/,$d' /run/ohc/zigbee-bridge.toml
 ```
 
-**Bluetooth LE.** openHC drives the EA-3's onboard Bluetooth (an Atheros
-AR3012) with [bluetooth-bridge](https://github.com/pulzar-net/bluetooth-bridge),
+**Bluetooth LE.** openHC drives the onboard Bluetooth on EA-3 and EA-5 v1
+(an Atheros AR3012) with [bluetooth-bridge](https://github.com/pulzar-net/bluetooth-bridge),
 which this image sets to announce over the same MQTT. A device for the bridge
 appears with a connection sensor. Broadcast sensors (BTHome v2 such as Shelly
 BLU, Ruuvi) need no pairing: one in range shows up as a device of its own within
@@ -115,6 +115,11 @@ seconds. Everything the radio hears is also on MQTT under
 `openhc/<box>/bluetooth/scan/<address>`. The setting lives in
 `/data/ohc/bluetooth.env` (`OHC_BLUETOOTH_DISCOVERY=false` turns the announcing
 off, then `/etc/init.d/S92ohcbluetooth restart`).
+
+If Home Assistant's built-in **Bluetooth** integration auto-discovers
+`hci0`, ignore or disable it in Settings → Devices & services: openHC
+runs `bluetooth-bridge` without BlueZ, so HA's BlueZ scanner logs
+repeated `Failed to force stop scanner` errors.
 
 ### Music Assistant
 
