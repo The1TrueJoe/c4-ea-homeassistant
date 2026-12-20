@@ -69,11 +69,10 @@ Tested on an EA-3:
       sensor: not yet.
 - [x] Home Assistant on the HDMI output, keys and page driven from Home
       Assistant (tested without a monitor attached).
-- [x] EA-5 v1: Home Assistant and Music Assistant install and run on
-  `openhc-debian` (~590 MB RAM available, 1 MB swap, 1.2 GB disk free,
-  10+ h uptime), Zigbee formed, onboard AR3012 BLE live, 5 Squeezelite
-  players and 5 AirPlay 2 endpoints running (physical audio jack and
-  HDMI monitor checks still pending).
+- [x] EA-5 v1: Home Assistant and Music Assistant install and run (about
+      590 MB of memory and 1.2 GB of disk still free, up 10+ hours), with
+      Zigbee, the onboard Bluetooth, five Squeezelite players and five AirPlay
+      2 endpoints. The audio jacks and a monitor on HDMI are not checked yet.
 - [ ] EA-1 and EA-5 v2 on real hardware.
 - [x] HC-800: Home Assistant and Music Assistant install and run (1.2 GB of
       its 2 GB of memory still free with both up, no swap).
