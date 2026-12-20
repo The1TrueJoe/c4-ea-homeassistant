@@ -82,7 +82,7 @@ A device named after the box (`openhc-<MAC>`) appears with:
 | `binary_sensor.…_contact_N` | the contact input, live |
 | `notify.…_ir_N_send`, `notify.…_ir_front_blaster` | send IR: `notify.send_message` with a Pronto code as the message |
 | `event.…_ir_received` | the front IR receiver: fires `received` with the Pronto code |
-| `notify.…_serial_N_write` | write to serial port N |
+| `notify.…_serial_N_write` *(or port label, e.g. `rs_232_port_1`)* | write to serial port N |
 | `select.…_serial_N_baud` | the port's baud rate |
 | `event.…_serial_N_received` | bytes received (`b64`, and `text`) |
 | `switch.…_zigbee_permit_join` | open Zigbee joining for 254 s |
