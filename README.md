@@ -56,31 +56,6 @@ Assistant use the box over MQTT.
 
 SSH: `ssh root@<box address>`, password `openhc`. Change it with `passwd`.
 
-## Status
-
-Tested on an EA-3:
-
-- [x] Home Assistant and Music Assistant install and run; the box's relays and
-      contacts work from Home Assistant.
-- [x] Music Assistant plays to the analog output; AirPlay 2 on every output.
-- [x] Zigbee network formed, joining from Home Assistant. A paired device: not
-      yet.
-- [x] Bluetooth LE devices seen on MQTT and in Home Assistant. A decoded
-      sensor: not yet.
-- [x] Home Assistant on the HDMI output, keys and page driven from Home
-      Assistant (tested without a monitor attached).
-- [x] EA-5 v1: Home Assistant and Music Assistant install and run (about
-      590 MB of memory and 1.2 GB of disk still free, up 10+ hours), with
-      Zigbee, the onboard Bluetooth, five Squeezelite players and five AirPlay
-      2 endpoints. The audio jacks and a monitor on HDMI are not checked yet.
-- [ ] EA-1 and EA-5 v2 on real hardware.
-- [x] HC-800: Home Assistant and Music Assistant install and run (1.2 GB of
-      its 2 GB of memory still free with both up, no swap).
-- [ ] Music Assistant only, on real hardware.
-- [x] The whole install from the flasher on an EA-3: openhc-debian flashed over
-      SSH, the add-on added, Home Assistant and Music Assistant installed on
-      their first start.
-
 ## Contributing
 
 How the add-on is put together, and how to work on it:
